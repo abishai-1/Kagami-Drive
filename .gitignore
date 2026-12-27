@@ -1,0 +1,26 @@
+# Dependencies and builds
+node_modules/
+dist/
+.vite/
+
+# Raw downloaded models (re-download with tools/fetch-assets.mjs)
+assets-src/
+
+# Blender and Python leftovers
+*.blend
+*.blend[0-9]*
+__pycache__/
+
+# Logs and local settings
+*.log
+.env
+.env.*
+!.env.example
+*.local
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

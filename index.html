@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kagami Drive</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="loading"><h1>Kagami Drive</h1><p id="loadtext">Building the world</p><div class="bar"><i></i></div></div>
+
+<div id="hud" hidden>
+  <div id="place"><b></b><span></span></div>
+  <div id="times"><div><label id="laplabel">Lap</label><b id="lap"></b></div><div><label>Time</label><b id="time"></b></div><div><label>Best</label><b id="best"></b></div></div>
+  <div id="roaminfo"><b id="clock"></b><span id="credits"></span></div>
+  <canvas id="mini" width="400" height="400"></canvas>
+  <div id="speedo"><div><b id="speed">0</b><span>km/h</span><em id="gear">1</em></div><div id="rev"><i></i></div><div id="meter"><i></i></div></div>
+  <div id="drift" hidden><b></b><span></span></div>
+  <div id="prompt" hidden></div>
+</div>
+<div id="message" aria-live="polite"></div><div id="toasts" aria-live="polite"></div>
+
+<nav id="menu" class="screen" hidden>
+  <h1>Kagami Drive</h1>
+  <button data-go="roam" class="primary">Free roam</button>
+  <button data-go="events">Races</button>
+  <button data-go="garage">Garage</button>
+  <button data-go="settings">Settings</button>
+  <p class="wallet"></p>
+</nav>
+
+<section id="events" class="screen wide" hidden><h2>Races</h2><div id="racelist"></div><button data-go="back">Back</button></section>
+
+<section id="garage" class="screen" hidden>
+  <h2 id="carname"></h2><p class="wallet"></p><div id="stats"></div><div id="paints" role="group" aria-label="Paint"></div>
+  <div class="row"><button id="prev" aria-label="Previous car">◀</button><button id="pick" class="primary"></button><button id="next" aria-label="Next car">▶</button></div>
+  <button data-go="back">Back</button><p id="credit" class="fine"></p>
+</section>
+
+<section id="settings" class="screen" hidden>
+  <h2>Settings</h2>
+  <label>Graphics <select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+  <label>Rivals <select id="difficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+  <label>Time of day <input id="hour" type="range" min="0" max="23.9" step="0.1"></label>
+  <label>Weather <select id="weather"><option value="auto">Changing</option><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="fog">Fog</option><option value="snow">Snow</option></select></label>
+  <label>Motion blur <input id="blur" type="checkbox"></label>
+  <label>Sound <input id="sound" type="checkbox"></label>
+  <p class="fine">Changing graphics reloads the game.</p>
+  <p class="fine">Traffic models: truck by ROY, van by Daniel Zhabotinsky (CC BY). Buildings by Max Hay. Textures and plants from Poly Haven. Trees by ez-tree.</p>
+  <dl><dt>Drive</dt><dd>Arrows or WASD</dd><dt>Drift</dt><dd>Hold Space while turning</dd><dt>Boost</dt><dd>X or E</dd><dt>Map</dt><dd>Tab</dd><dt>Camera</dt><dd>C</dd><dt>Photo</dt><dd>F</dd><dt>Other</dt><dd>R reset, T skip 2 hours, M mute, P pause</dd></dl>
+  <button data-go="back">Back</button>
+</section>
+
+<section id="map" class="screen full" hidden><h2>Map</h2><div id="mapwrap"><canvas id="bigmap" width="1100" height="1100"></canvas></div><div id="mapside"><p>Pick a place to travel there.</p><div id="travel"></div><button data-go="back">Close</button></div></section>
+
+<section id="pause" class="screen" hidden><h2>Paused</h2><button data-go="resume" class="primary">Resume</button><button data-go="restart" id="restart">Restart race</button><button data-go="settings">Settings</button><button data-go="quit">Main menu</button></section>
+<section id="results" class="screen" hidden><h2 id="headline"></h2><table><thead><tr><th></th><th>Driver</th><th>Time</th><th>Best lap</th></tr></thead><tbody></tbody></table><p id="earned"></p><button data-go="restart" class="primary">Race again</button><button data-go="toroam">Free roam</button><button data-go="quit">Main menu</button></section>
+<div id="photo" hidden>Drag to look, scroll to zoom, T changes the time, Enter saves a picture, F to leave</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
