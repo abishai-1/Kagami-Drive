@@ -17,9 +17,9 @@ npm test         # simulates the map, all races, drifting and online play, witho
 | Drive | Arrows or WASD | Triggers, left stick |
 | Drift | Hold Space while turning | A or RB |
 | Boost | X or E | X or B |
-| Map and fast travel | Tab | |
+| Map and fast travel | M or Tab | |
 | Camera, photo mode | C, F | |
-| Reset, skip 2 hours, mute, pause | R, T, M, P | |
+| Reset, skip 2 hours, sound on/off, pause | R, T, V, P | |
 
 - **Free roam:** traffic, changing weather, a 12-minute day, race markers, speed cameras, 40 hidden lanterns, drift pay.
 - **Races:** Tokyo Midnight, Bayside Expressway, Kagami Downhill, Kagami Uphill, Polar Circuit, Pinewood Rally, Meadowlands GP, Grand Tour, Sunset Coast, Windmill Ridge, Hayate Drag.
