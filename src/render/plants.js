@@ -52,7 +52,7 @@ export async function buildPlants(world) {
       swap(s, 'vertexShader', '#include <project_vertex>', `float cs=length(instanceMatrix[1].xyz)*step(${(q.trees - 6).toFixed(1)},cl); vec3 cp=instanceMatrix[3].xyz+vec3(cf.y*position.x,position.y,-cf.x*position.x)*cs; vec4 mvPosition=viewMatrix*vec4(cp,1.); gl_Position=projectionMatrix*mvPosition;`);
       swap(s, 'vertexShader', '#include <worldpos_vertex>', '#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)\nvec4 worldPosition=vec4(cp,1.);\n#endif');
     });
-    const quad = new THREE.PlaneGeometry(W, H).translate(0, H / 2, 0); for (const c of cells(list, 1024)) instances(quad, card, c);
+    const quad = new THREE.PlaneGeometry(W, H).translate(0, H / 2, 0); for (const c of cells(list, 1024)) instances(quad, card, c, { far: 9000 });
   }
 
   // Rocks, shrubs and ferns from Poly Haven.

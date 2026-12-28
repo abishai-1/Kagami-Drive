@@ -30,3 +30,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th { text-align: left; font-size: 14px; color: #a5b0c2; } td { padding: 6px 0; border-top: 1px solid #ffffff22; } tr.me td { color: #ffc04a; font-weight: 700; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 16px; margin: 4px 0; font-size: 14px; } dt { color: #a5b0c2; } dd { margin: 0; }
 #photo { position: fixed; bottom: 18px; width: 100%; text-align: center; text-shadow: 0 1px 4px #000; pointer-events: none; }
+#friend { top: 104px; right: 30px; text-align: right; color: #7ff5cb; font-weight: 600; }
+input:not([type]) { font: inherit; font-weight: 600; color: #fff; background: #1a2333; border: 2px solid #3a4967; border-radius: 6px; padding: 9px 12px; width: 190px; min-width: 0; } #roomcode { flex: 1; text-transform: uppercase; letter-spacing: 3px; } #roomcode::placeholder { letter-spacing: 0; text-transform: none; color: #a5b0c2; }
+#lobby, #room { display: grid; gap: 10px; } #room label { display: flex; justify-content: space-between; align-items: center; } #codetext { font-size: 46px; line-height: 1; letter-spacing: 6px; user-select: all; } #netnote:empty { display: none; }
+#invite { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 5; background: #0d121bf5; border-radius: 10px; padding: 12px 14px 12px 20px; display: flex; align-items: center; gap: 10px; max-width: 94vw; box-shadow: 0 6px 30px #0009; }

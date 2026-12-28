@@ -24,8 +24,10 @@ function addStrip(road, section, mat, opt = {}, cast = false) {
 }
 
 const MARK = {
-  race: 'mk=line(abs(x)-(H-.45),.09);', highway: 'mk=max(line(abs(x)-(H-.7),.08),line(x,.07)*dash(10.,.5)); mk=max(mk,0.);',
-  pass: 'mk=line(abs(x)-(H-.35),.075); yl=line(x,.075);', express: 'mk=max(line(abs(x)-(H-.6),.09),line(x,.07)*dash(12.,.5));', snow: '', dirt: '',
+  race: 'mk=line(abs(x)-(H-.45),.09);', highway: 'mk=max(line(abs(x)-(H-.7),.09),line(abs(x)-(H-.7)*.5,.07)*dash(12.,.4)); yl=line(abs(x)-.16,.06);',
+  pass: 'mk=line(abs(x)-(H-.35),.075); yl=line(x,.075);', express: 'mk=max(line(abs(x)-(H-.6),.09),line(x,.07)*dash(12.,.5));', snow: '', dirt: '', apron: 'mk=line(abs(x)-(H-1.),.09);',
+  coast: 'mk=line(abs(x)-(H-.6),.085); yl=line(x,.08)*dash(9.,.55);',
+  runway: 'mk=max(line(abs(x)-(H-1.),.3),line(x,.3)*dash(50.,.6)); float en=min(vR.y,2150.-vR.y); mk=max(mk,step(12.,en)*step(en,48.)*step(2.,abs(x))*step(abs(x),H-3.)*step(.5,fract(abs(x)/3.4))); mk=max(mk,step(150.,en)*step(en,190.)*step(5.,abs(x))*step(abs(x),9.));',
 };
 export function roadMaterial(style, half, order) {
   const set = style === 'snow' ? 'asphalt_snow' : style === 'dirt' ? 'dirt_floor' : 'asphalt_02', loose = style === 'snow' || style === 'dirt';
@@ -55,7 +57,7 @@ const metal = () => lit(new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughn
 export function buildRoads(world) {
   const { net } = world, concrete = lit(new THREE.MeshStandardMaterial({ map: tex(T + 'concrete_layers_02/diff.jpg', true), roughness: 0.85, side: THREE.DoubleSide, color: 0xb8b8b8 }), 'std');
   concrete.map.repeat.set(0.25, 0.25);
-  const painted = lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), 'std'), steel = metal(), posts = [], lamps = [], reflect = [], signs = [], pillars = [];
+  const painted = lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), 'std'), steel = metal(), posts = [], lamps = [], reflect = [], signs = [], pillars = [], edgeLights = [];
   const at = (p, l, y = 0) => ({ x: p.x + p.rx * l, y: p.y + y, z: p.z + p.rz * l, r: p.angle });
   net.roads.forEach((r, order) => {
     if (r.style === 'none') return;
@@ -68,7 +70,7 @@ export function buildRoads(world) {
         const o = (r.half + r.rail) * s, d = 0.07 * s; addStrip(r, [[o, 0.45], [o - d, 0.52], [o, 0.6], [o - d, 0.68], [o, 0.77]], steel, { keep: k }, true);
         r.samples.forEach((p, i) => { if (i % 2 === 0 && k(p)) { posts.push(at(p, o + 0.08 * s, 0.1)); if (i % 8 === 0) reflect.push({ ...at(p, o - 0.09 * s, 0.86), color: s < 0 ? 0xff8a1a : 0xffffff }); } });
       }
-      r.samples.forEach((p, i) => { if (r.id === 'pass' && i % 7 === 0 && Math.abs(p.curv) > 0.025) signs.push({ ...at(p, -Math.sign(p.curv) * (r.half + 2), 0.3), r: p.angle + Math.PI, flip: p.curv < 0 }); });
+      r.samples.forEach((p, i) => { if (r.rail && i % 7 === 0 && Math.abs(p.curv) > (r.id === 'pass' ? 0.02 : 0.009)) signs.push({ ...at(p, -Math.sign(p.curv) * (r.half + 2), 0.3), r: p.angle + Math.PI, flip: p.curv < 0 }); });
     }
     if (r.style === 'race') for (const [s, k] of [[-1, L], [1, R]]) {
       const o = (r.half + r.rail) * s; addStrip(r, [[o, -0.4], [o, 0.75], [o + 0.35 * s, 0.75], [o + 0.35 * s, -0.4]], concrete, { keep: k }, true);
@@ -82,7 +84,8 @@ export function buildRoads(world) {
         for (const s of [-1, 1]) { const q = at(p, s * (r.half + 2.4)); if (net.near(q.x, q.z, (n) => n.road !== r && n.y < p.y - 3 && Math.hypot(n.x - q.x, n.z - q.z) < n.road.half + 1.5)) return; pillars.push({ ...q, y: g, sy: p.y - 1.5 - g, sx: 1, sz: 1 }); world.addSolid({ x: q.x, z: q.z, r: 0.8, top: p.y - 2 }); }
         pillars.push({ ...at(p, 0, -2.1), sx: (r.half + 3.2) * 2 / 1.4, sy: 1.2, sz: 1 }); });
     }
-    const every = { highway: 34, express: 20, race: 40, pass: 44, snow: 60 }[r.style];
+    if (r.style === 'runway') r.samples.forEach((p, i) => { if (i % 25 === 0) for (const s of [-1, 1]) if (!net.near(p.x + p.rx * s * 22, p.z + p.rz * s * 22, (n) => n.road !== r && Math.hypot(n.x - p.x - p.rx * s * 22, n.z - p.z - p.rz * s * 22) < n.road.half)) edgeLights.push({ ...at(p, s * (r.half + 0.8), 0.25), color: i < 100 ? 0x33ff66 : i > r.n - 100 ? 0xff3322 : 0xfff2cc }); });
+    const every = { highway: 34, express: 20, race: 44, pass: 48, snow: 64, coast: 48 }[r.style];
     if (every) r.samples.forEach((p, i) => { if (i % every || p.hidden || (r.link && i < 4)) return; const s = Math.floor(i / every) % 2 ? 1 : -1, l = s * (r.half + (r.bridge ? r.rail + 0.2 : r.rail ? r.rail + 0.8 : 2.2)), q = at(p, l, r.bridge ? 0.9 : -0.2);
       if (!r.bridge && net.near(q.x, q.z, (n) => n.road !== r && Math.hypot(n.x - q.x, n.z - q.z) < n.road.half + 1.5)) return; lamps.push({ ...q, r: p.angle + (s > 0 ? Math.PI : 0), ground: p.y, warm: r.style !== 'express' }); });
   });
@@ -96,6 +99,7 @@ export function buildRoads(world) {
   for (const c of cells(posts, 400)) instances(new THREE.BoxGeometry(0.1, 0.85, 0.14).translate(0, 0.25, 0), steel, c);
   for (const c of cells(pillars, 500)) instances(new THREE.BoxGeometry(1.4, 1, 1.6).translate(0, 0.5, 0), concrete, c, { cast: true });
   const glow = new THREE.MeshBasicMaterial({ toneMapped: false }); for (const c of cells(reflect, 500)) instances(new THREE.BoxGeometry(0.1, 0.1, 0.05), glow, c);
+  instances(new THREE.SphereGeometry(0.22, 8, 6), glow, edgeLights, { far: 2500 });
   const chev = canvasTex(128, 128, (g) => { g.fillStyle = '#e8b200'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#111'; g.lineWidth = 22; g.beginPath(); g.moveTo(42, 16); g.lineTo(88, 64); g.lineTo(42, 112); g.stroke(); });
   const chevM = lit(new THREE.MeshStandardMaterial({ map: chev, emissive: 0xffffff, emissiveMap: chev, emissiveIntensity: 0.12, side: THREE.DoubleSide }), 'std');
   instances(new THREE.PlaneGeometry(0.9, 0.9).translate(0, 1.5, 0), chevM, signs.map((s) => ({ ...s, sx: s.flip ? -1 : 1, sy: 1, sz: 1 })));
@@ -112,8 +116,8 @@ export function buildRoads(world) {
   for (const c of cells(free, 420)) {
     for (const g of pole) instances(g, dark, c.map((l) => ({ ...l, color: undefined })), { cast: g === pole[0] });
     instances(head, headM, c, { receive: false });
-    const tip = c.map((l) => ({ ...l, x: l.x + Math.cos(l.r) * 3.2, z: l.z - Math.sin(l.r) * 3.2, y: l.ground + 0.05 })); instances(new THREE.PlaneGeometry(18, 18).rotateX(-Math.PI / 2), pool, tip, { receive: false });
-    instances(new THREE.PlaneGeometry(2, 2), halo, c.map((l) => ({ ...l, x: l.x + Math.cos(l.r) * 2.3, z: l.z - Math.sin(l.r) * 2.3, y: l.y + 7.8 })), { receive: false });
+    const tip = c.map((l) => ({ ...l, x: l.x + Math.cos(l.r) * 3.2, z: l.z - Math.sin(l.r) * 3.2, y: l.ground + 0.05 })); instances(new THREE.PlaneGeometry(18, 18).rotateX(-Math.PI / 2), pool, tip, { receive: false, far: 900 });
+    instances(new THREE.PlaneGeometry(2, 2), halo, c.map((l) => ({ ...l, x: l.x + Math.cos(l.r) * 2.3, z: l.z - Math.sin(l.r) * 2.3, y: l.y + 7.8 })), { receive: false, far: 2200 });
   }
   world.lamps = free.map((l) => ({ x: l.x + Math.cos(l.r) * 2.3, y: l.y + 7.6, z: l.z - Math.sin(l.r) * 2.3, color: l.color }));
 }

@@ -6,7 +6,7 @@ import { Race, Traffic, Car } from '../src/sim/race.js';
 import { CARS } from '../src/sim/cars.js';
 const world = new World(), dt = 1 / 120, only = process.argv.slice(2);
 if (!only.length || only.includes('free')) { // free roam: traffic, jumps, off-road, sea, walls
-  const t = new Traffic(world), car = new Car(world, CARS[0]); car.put(720, 0, 0);
+  const t = new Traffic(world), car = new Car(world, CARS[0]); car.put(1720, 250, 0);
   let air = 0, top = 0, resets = 0; const r = car.reset.bind(car); car.reset = () => { resets++; r(); };
   for (let i = 0; i < 120 * 240; i++) { car.step(dt, { steer: Math.sin(i * dt * 0.4) * 0.6, throttle: 1, brake: 0, drift: i % 900 < 200, boost: i % 1000 < 100 }); t.step(dt, [car]); air = Math.max(air, car.air); top = Math.max(top, car.speed); assert(Number.isFinite(car.x + car.y + car.z + car.heading)); if (car.speed < 1 && i % 240 === 0) car.reset(); }
   assert(t.cars.every((c) => Number.isFinite(c.x + c.y + c.z))); console.log(`free    4 min blind driving: top ${(top * 3.6).toFixed(0)} km/h, longest air ${air.toFixed(1)}s, resets ${resets}`);

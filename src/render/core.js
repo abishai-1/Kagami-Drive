@@ -10,7 +10,7 @@ export const QUALITY = {
   medium: { ratio: 0.85, msaa: 2, cascades: 3, shadow: 1536, grass: 14000, trees: 75, volumetric: 16, ao: true },
   high: { ratio: 1, msaa: 4, cascades: 3, shadow: 2048, grass: 30000, trees: 105, volumetric: 24, ao: true },
 };
-export const G = {};
+export const G = { far: [] };
 
 export function initCore(canvas, quality) {
   const q = QUALITY[quality], renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -71,14 +71,21 @@ export function canvasTex(w, h, draw, srgb = true) {
   const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
 }
 // Many copies of a geometry from a list of { x, y, z, r, s | sx,sy,sz, color }.
-export function instances(geo, mat, list, { cast = false, receive = true, tilt = false } = {}) {
+export function instances(geo, mat, list, { cast = false, receive = true, tilt = false, far = 0 } = {}) {
   const m = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length)), d = new THREE.Object3D(), c = new THREE.Color(); d.rotation.order = 'YXZ';
+  let big = 0;
   list.forEach((p, i) => {
+    big = Math.max(big, p.sx ?? p.s ?? 1, p.sy ?? p.s ?? 1, p.sz ?? p.s ?? 1);
     d.position.set(p.x, p.y, p.z); d.rotation.set(tilt ? p.tilt ?? 0 : 0, p.r ?? 0, 0); d.scale.set(p.sx ?? p.s ?? 1, p.sy ?? p.s ?? 1, p.sz ?? p.s ?? 1); d.updateMatrix(); m.setMatrixAt(i, d.matrix);
     if (p.color !== undefined) m.setColorAt(i, c.set(p.color));
   });
-  m.count = list.length; m.castShadow = cast; m.receiveShadow = receive; m.computeBoundingSphere(); G.scene.add(m); return m;
+  m.count = list.length; m.castShadow = cast; m.receiveShadow = receive; m.computeBoundingSphere(); G.scene.add(m);
+  // Small things disappear once they would be about a pixel or two tall.
+  if (!far) { geo.computeBoundingSphere(); far = Math.max(350, geo.boundingSphere.radius * big * 240); }
+  if (far < 5000) G.far.push({ m, far });
+  return m;
 }
+export function hideFar(cam) { for (const { m, far } of G.far) { const s = m.boundingSphere; m.visible = cam.distanceTo(s.center) - s.radius < far; } }
 // Split a list into square map cells so off-screen parts can be skipped.
 export function cells(list, size) { const m = new Map(); for (const p of list) { const k = Math.floor(p.x / size) + ',' + Math.floor(p.z / size); if (!m.has(k)) m.set(k, []); m.get(k).push(p); } return [...m.values()]; }
 

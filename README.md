@@ -1,6 +1,6 @@
 # Kagami Drive
 
-A 3D arcade racing game for the browser, built with Three.js. One open map holds every region and race.
+A 3D arcade racing game for the browser, built with Three.js. One 8 x 8 km island holds every region and race, alone or with a friend online.
 
 ## Play
 
@@ -8,7 +8,8 @@ A 3D arcade racing game for the browser, built with Three.js. One open map holds
 npm install
 npm run dev      # then open the address it prints
 npm run build    # finished game in dist/
-npm test         # simulates the map, all races and drifting, without graphics
+npm start        # serves dist/ and online play on port 8080, or the port in PORT
+npm test         # simulates the map, all races, drifting and online play, without graphics
 ```
 
 | Action | Keys | Gamepad |
@@ -20,9 +21,17 @@ npm test         # simulates the map, all races and drifting, without graphics
 | Camera, photo mode | C, F | |
 | Reset, skip 2 hours, mute, pause | R, T, M, P | |
 
-- **Free roam:** traffic, changing weather, a 12-minute day, race markers, speed cameras, 24 hidden lanterns, drift pay.
-- **Races:** Tokyo Midnight, Bayside Expressway, Kagami Downhill, Kagami Uphill, Polar Circuit, Pinewood Rally, Meadowlands GP, Grand Tour.
+- **Free roam:** traffic, changing weather, a 12-minute day, race markers, speed cameras, 40 hidden lanterns, drift pay.
+- **Races:** Tokyo Midnight, Bayside Expressway, Kagami Downhill, Kagami Uphill, Polar Circuit, Pinewood Rally, Meadowlands GP, Grand Tour, Sunset Coast, Windmill Ridge, Hayate Drag.
 - **Garage:** 13 cars. Three are free; prize money buys the rest. Progress is saved in the browser.
+
+## Play online
+
+Choose **Play online**, create a room and send the link or five-letter code. Both players share traffic, weather and time, can travel to each other on the map, and can race with or without computer rivals. If one leaves mid-race, the other's race carries on.
+
+Friends elsewhere need an address they can reach, so the game has to run on a host that supports Node 20+ and WebSockets. Build command: `npm install && npm run build`. Start command: `npm start`. Use one instance only: rooms are kept in memory.
+
+To try it alone: create a room, then run `node test/bot.js CODE` for a computer-driven second player.
 
 ## Code
 
@@ -34,6 +43,8 @@ npm test         # simulates the map, all races and drifting, without graphics
 | `src/sim/race.js` | Rivals, race rules, drift scoring, traffic |
 | `src/render/` | Terrain, roads, plants, city, sky, effects, post-processing |
 | `src/game/`, `src/main.js` | Free roam, menus, HUD, main loop |
+| `server/` | Web server and two-player rooms |
+| `src/net/online.js`, `src/sim/remote.js` | Connection and shared clock; smoothing the friend's car |
 | `tools/` | Scripts that download textures and convert models with Blender |
 
 ## Model and texture credits

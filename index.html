@@ -15,6 +15,7 @@
   <div id="place"><b></b><span></span></div>
   <div id="times"><div><label id="laplabel">Lap</label><b id="lap"></b></div><div><label>Time</label><b id="time"></b></div><div><label>Best</label><b id="best"></b></div></div>
   <div id="roaminfo"><b id="clock"></b><span id="credits"></span></div>
+  <div id="friend" hidden></div>
   <canvas id="mini" width="400" height="400"></canvas>
   <div id="speedo"><div><b id="speed">0</b><span>km/h</span><em id="gear">1</em></div><div id="rev"><i></i></div><div id="meter"><i></i></div></div>
   <div id="drift" hidden><b></b><span></span></div>
@@ -25,11 +26,32 @@
 <nav id="menu" class="screen" hidden>
   <h1>Kagami Drive</h1>
   <button data-go="roam" class="primary">Free roam</button>
+  <button data-go="online">Play online</button>
   <button data-go="events">Races</button>
   <button data-go="garage">Garage</button>
   <button data-go="settings">Settings</button>
   <p class="wallet"></p>
 </nav>
+
+<section id="online" class="screen" hidden>
+  <h2>Play online</h2>
+  <div id="lobby">
+    <label>Your name <input id="myname" maxlength="16" autocomplete="off" spellcheck="false"></label>
+    <button id="makeroom" class="primary">Create a room</button>
+    <p>Or enter a friend's room code:</p>
+    <form id="joinform" class="row"><input id="roomcode" maxlength="5" autocomplete="off" spellcheck="false" aria-label="Room code" placeholder="Code"><button id="joinroom">Join</button></form>
+  </div>
+  <div id="room" hidden>
+    <p>Room code</p><b id="codetext"></b>
+    <button id="copylink">Copy invite link</button>
+    <p id="who"></p>
+    <label id="airow">Computer rivals in races <input id="ai" type="checkbox"></label>
+    <button data-go="roam" class="primary">Drive</button><button data-go="events">Choose a race</button><button id="leaveroom">Leave room</button>
+  </div>
+  <p id="netnote" role="status"></p>
+  <button data-go="back">Back</button>
+</section>
+<div id="invite" role="alertdialog" aria-labelledby="invitetext" hidden><span id="invitetext"></span><button data-inv="yes" class="primary">Race (Y)</button><button data-inv="no">Not now (N)</button></div>
 
 <section id="events" class="screen wide" hidden><h2>Races</h2><div id="racelist"></div><button data-go="back">Back</button></section>
 
@@ -55,7 +77,7 @@
 
 <section id="map" class="screen full" hidden><h2>Map</h2><div id="mapwrap"><canvas id="bigmap" width="1100" height="1100"></canvas></div><div id="mapside"><p>Pick a place to travel there.</p><div id="travel"></div><button data-go="back">Close</button></div></section>
 
-<section id="pause" class="screen" hidden><h2>Paused</h2><button data-go="resume" class="primary">Resume</button><button data-go="restart" id="restart">Restart race</button><button data-go="settings">Settings</button><button data-go="quit">Main menu</button></section>
+<section id="pause" class="screen" hidden><h2>Paused</h2><button data-go="resume" class="primary">Resume</button><button data-go="restart" id="restart">Restart race</button><button data-go="online">Play online</button><button data-go="settings">Settings</button><button data-go="quit">Main menu</button></section>
 <section id="results" class="screen" hidden><h2 id="headline"></h2><table><thead><tr><th></th><th>Driver</th><th>Time</th><th>Best lap</th></tr></thead><tbody></tbody></table><p id="earned"></p><button data-go="restart" class="primary">Race again</button><button data-go="toroam">Free roam</button><button data-go="quit">Main menu</button></section>
 <div id="photo" hidden>Drag to look, scroll to zoom, T changes the time, Enter saves a picture, F to leave</div>
 <script type="module" src="/src/main.js"></script>

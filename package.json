@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node test/world.js && node test/sim.js && node test/drift.js"
+    "start": "node server/server.mjs",
+    "test": "node test/world.js && node test/sim.js && node test/drift.js && node test/online.js"
   },
   "dependencies": {
     "@dgreenheck/ez-tree": "^1.1.0",

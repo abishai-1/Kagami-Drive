@@ -1,5 +1,5 @@
 // Arcade car physics. Tweak TUNING to change how every car feels.
-import { SEA } from '../world/layout.js';
+import { SEA, SIZE } from '../world/layout.js';
 import { clamp, wrapAngle } from '../world/util.js';
 
 export const TUNING = {
@@ -101,7 +101,7 @@ export class Car {
       this.offRoute = Math.abs(this.loc.lat) > this.route.half + 26 || Math.abs(this.loc.y - this.y) > 9 ? this.offRoute + dt : 0;
       if (this.offRoute > 2.5) this.reset();
     }
-    if (this.y < SEA - 1.2 || Math.abs(this.x) > 2030 || Math.abs(this.z) > 2030) { this.reset(); this.splash = true; }
+    if (this.y < SEA - 1.2 || Math.abs(this.x) > SIZE / 2 - 20 || Math.abs(this.z) > SIZE / 2 - 20) { this.reset(); this.splash = true; }
   }
 
   // Height: stick to the ground, fly off crests, land again.
